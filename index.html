@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandu ❤️ Novita — Kisah Cinta Kita</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans, dan Dancing Script -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        cream: '#FFF9F7',
+                        softpink: '#FFE8EC',
+                        rosegold: '#D48C94',
+                        maroon: '#881337',
+                        berry: '#E11D48',
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.06)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi gaya animasi latar belakang dan amplop surat */
+        body {
+            background-color: #FFF9F7;
+            color: #4A252C;
+            overflow-x: hidden;
+        }
+
+        /* Latar belakang partikel hati & kelopak */
+        #floating-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-particle {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0;
+            animation: riseUp linear forwards;
+        }
+
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.65;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Glassmorphism lembut */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 140, 148, 0.28);
+            box-shadow: 0 12px 32px -8px rgba(136, 19, 55, 0.08);
+        }
+
+        /* Animasi Amplop 3D */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+        }
+
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        /* Kursor mengetik */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 0.8s infinite;
+            color: #E11D48;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Partikel Confetti Hati */
+        .confetti-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 1.5rem;
+            animation: burstHeart 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstHeart {
+            0% {
+                transform: translate(0, 0) scale(0.4) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-maroon relative">
+
+    <!-- Latar Belakang Animasi Kelopak & Hati -->
+    <div id="floating-bg" aria-hidden="true"></div>
+
+    <!-- Pemutar Musik Latar Melayang (Web Audio API Music Box) -->
+    <div class="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+        <button id="music-toggle-btn" onclick="toggleMusicBox()" 
+            class="group flex items-center gap-2.5 bg-white/90 hover:bg-rose-50 text-maroon border border-rose-200 shadow-lg shadow-rose-900/10 px-4 py-3 rounded-full transition-all duration-300 active:scale-95"
+            title="Putar / Hentikan Melodi Kotak Musik Romantis">
+            <span id="music-icon-wrap" class="w-8 h-8 rounded-full bg-gradient-to-tr from-maroon to-berry text-white flex items-center justify-center shadow-sm">
+                <i data-lucide="music" class="w-4 h-4"></i>
+            </span>
+            <div class="text-left pr-1">
+                <p id="music-status-title" class="text-xs font-bold text-maroon leading-tight">Kotak Musik Kita</p>
+                <p id="music-status-sub" class="text-[11px] text-rose-600/80 leading-tight">Klik untuk memutar</p>
+            </div>
+        </button>
+    </div>
+
+    <!-- Navigasi Atas Minimalis -->
+    <header class="sticky top-0 z-40 bg-cream/80 backdrop-blur-md border-b border-rose-100/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 font-serif font-bold text-lg sm:text-xl text-maroon">
+                <span class="text-berry animate-pulse-soft">❤️</span>
+                <span>Pandu <span class="font-script text-2xl text-berry">&amp;</span> Novita</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-rose-900/80">
+                <a href="#counter-section" class="hover:text-berry transition-colors">Waktu Kita</a>
+                <a href="#letter-section" class="hover:text-berry transition-colors">Surat Cinta</a>
+                <a href="#timeline-section" class="hover:text-berry transition-colors">Kenangan</a>
+                <a href="#reasons-section" class="hover:text-berry transition-colors">Alasan Cinta</a>
+                <a href="#quiz-section" class="hover:text-berry transition-colors">Tanya Novita</a>
+            </nav>
+            <a href="#letter-section" class="text-xs sm:text-sm font-semibold bg-rose-100 hover:bg-rose-200 text-maroon px-4 py-2 rounded-full transition-colors">
+                Untuk Novita 💌
+            </a>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="relative z-10">
+
+        <!-- 1. BAGIAN HERO / PEMBUKA -->
+        <section class="min-h-[88vh] flex flex-col items-center justify-center text-center px-4 sm:px-6 py-16 relative">
+            <!-- Dekorasi Cahaya Lembut -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[520px] h-[300px] sm:h-[520px] bg-gradient-to-tr from-rose-200/45 via-pink-100/40 to-amber-100/30 rounded-full blur-3xl -z-10"></div>
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-rose-200/80 text-xs sm:text-sm font-medium text-maroon shadow-sm mb-6 animate-float-slow">
+                <span>✨</span>
+                <span>Halaman Spesial Didedikasikan Untuk Wanita Terindah</span>
+            </div>
+
+            <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold text-maroon tracking-tight mb-4 leading-tight">
+                Pandu <span class="font-script text-berry font-normal px-1">&amp;</span> Novita
+            </h1>
+
+            <p class="font-serif italic text-xl sm:text-2xl md:text-3xl text-rose-800/90 max-w-2xl mb-4">
+                "Sebuah Kisah Cinta yang Terus Tumbuh"
+            </p>
+
+            <p class="text-sm sm:text-base text-rose-900/75 max-w-xl leading-relaxed mb-10">
+                Setiap detik bersamamu adalah halaman favorit dalam buku hidupku. Terima kasih sudah hadir, memberi warna, dan menjadi rumah paling nyaman untuk pulang.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto justify-center">
+                <a href="#letter-section" onclick="triggerHeroHeartBurst(event)" 
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-maroon via-rose-800 to-berry hover:opacity-95 text-white font-semibold px-8 py-4 rounded-full shadow-lg shadow-rose-900/20 transition-all duration-300 hover:-translate-y-0.5 active:scale-95">
+                    <i data-lucide="mail-open" class="w-5 h-5"></i>
+                    <span>Buka Surat Cinta</span>
+                </a>
+                <a href="#counter-section" 
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/90 hover:bg-rose-50 text-maroon border border-rose-200 font-semibold px-8 py-4 rounded-full shadow-sm transition-all duration-300">
+                    <span>Mulai Perjalanan Kita</span>
+                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. PENGHITUNG WAKTU BERSAMA (LOVE COUNTER) -->
+        <section id="counter-section" class="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden">
+                <!-- Tombol Pengaturan Tanggal -->
+                <div class="flex justify-end mb-2">
+                    <button onclick="toggleDateModal()" 
+                        class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 hover:text-maroon bg-rose-50 hover:bg-rose-100 border border-rose-200/80 px-3.5 py-2 rounded-full transition-colors"
+                        title="Atur Tanggal Spesial Kita">
+                        <i data-lucide="calendar-heart" class="w-4 h-4 text-berry"></i>
+                        <span>Atur Tanggal Jadian</span>
+                    </button>
+                </div>
+
+                <span class="text-xs font-bold uppercase tracking-widest text-berry">Setiap Detik Berharga</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mt-2 mb-3">
+                    Waktu Kebersamaan Kita
+                </h2>
+                <p id="anniversary-display-text" class="text-sm sm:text-base text-rose-800/80 mb-8">
+                    Sejak 14 Februari 2024 — dan akan terus bertambah selamanya
+                </p>
+
+                <!-- Grid Penghitung Waktu -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6 max-w-3xl mx-auto">
+                    <div class="bg-gradient-to-b from-white to-softpink/60 border border-rose-200/70 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <div id="count-days" class="font-serif text-3xl sm:text-5xl font-bold text-maroon">0</div>
+                        <div class="text-xs sm:text-sm font-semibold text-rose-700 uppercase tracking-wider mt-1">Hari</div>
+                    </div>
+                    <div class="bg-gradient-to-b from-white to-softpink/60 border border-rose-200/70 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <div id="count-hours" class="font-serif text-3xl sm:text-5xl font-bold text-maroon">00</div>
+                        <div class="text-xs sm:text-sm font-semibold text-rose-700 uppercase tracking-wider mt-1">Jam</div>
+                    </div>
+                    <div class="bg-gradient-to-b from-white to-softpink/60 border border-rose-200/70 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <div id="count-minutes" class="font-serif text-3xl sm:text-5xl font-bold text-maroon">00</div>
+                        <div class="text-xs sm:text-sm font-semibold text-rose-700 uppercase tracking-wider mt-1">Menit</div>
+                    </div>
+                    <div class="bg-gradient-to-b from-white to-softpink/60 border border-rose-200/70 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <div id="count-seconds" class="font-serif text-3xl sm:text-5xl font-bold text-berry">00</div>
+                        <div class="text-xs sm:text-sm font-semibold text-rose-700 uppercase tracking-wider mt-1">Detik</div>
+                    </div>
+                </div>
+
+                <p id="counter-note" class="text-xs sm:text-sm italic text-rose-700/80 mt-7">
+                    "Dari ribuan hari yang telah dan akan kita lewati, tidak ada satu pun yang ingin kulewatkan tanpamu, Novita."
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. SURAT CINTA INTERAKTIF (ENVELOPE / LOVE LETTER) -->
+        <section id="letter-section" class="py-16 sm:py-24 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-berry">Dari Hati Paling Dalam</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mt-2">
+                    Surat Cinta Untuk Novita
+                </h2>
+                <p class="text-sm sm:text-base text-rose-800/80 mt-2">
+                    Ketuk amplop di bawah ini untuk membuka pesan rahasia dari Pandu
+                </p>
+            </div>
+
+            <!-- Wadah Amplop & Kartu Surat -->
+            <div class="flex flex-col items-center">
+                <!-- Tampilan Amplop Tertutup -->
+                <div id="envelope-card" onclick="openLoveLetter()" 
+                    class="envelope-wrapper cursor-pointer group w-full max-w-md bg-gradient-to-br from-rose-100 via-pink-100 to-rose-200 border-2 border-rosegold/50 rounded-3xl p-8 sm:p-10 shadow-xl shadow-rose-900/10 text-center relative overflow-hidden transition-all duration-500 hover:scale-[1.02]">
+                    
+                    <!-- Garis Lipatan Amplop Dekoratif -->
+                    <div class="envelope-flap absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-rose-200/90 to-rose-300/60 border-b border-rosegold/40 rounded-t-3xl flex items-end justify-center pb-3 z-10">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-maroon to-berry text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <i data-lucide="heart" class="w-6 h-6 fill-current"></i>
+                        </div>
+                    </div>
+
+                    <div class="pt-24 pb-4">
+                        <p class="font-script text-3xl text-maroon mb-1">Untuk: Novita Tersayang</p>
+                        <p class="text-xs uppercase tracking-widest text-rose-700 font-semibold mb-5">Dari: Pandu yang Selalu Mencintaimu</p>
+                        <span class="inline-flex items-center gap-2 bg-white/90 text-maroon text-xs font-bold px-5 py-2.5 rounded-full shadow-sm group-hover:bg-maroon group-hover:text-white transition-colors">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Klik untuk Membuka Surat</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Isi Surat Setelah Dibuka -->
+                <div id="letter-paper" class="hidden w-full max-w-2xl bg-[#FFFDFB] border border-rose-200 rounded-3xl p-6 sm:p-10 md:p-12 shadow-2xl shadow-rose-900/10 relative mt-4 transition-all duration-500">
+                    <!-- Ornamen Sudut -->
+                    <div class="flex items-center justify-between border-b border-rose-100 pb-4 mb-6">
+                        <div class="flex items-center gap-2 text-maroon font-serif font-bold text-lg">
+                            <span>💌</span>
+                            <span>Sayangku, Novita...</span>
+                        </div>
+                        <button onclick="resetLoveLetter()" class="text-xs font-medium text-rose-600 hover:text-maroon underline">
+                            Tutup Amplop
+                        </button>
+                    </div>
+
+                    <!-- Teks dengan Efek Mengetik -->
+                    <div id="typed-letter-content" class="font-serif text-base sm:text-lg text-rose-950/90 leading-relaxed whitespace-pre-line min-h-[220px] typing-cursor"></div>
+
+                    <div id="letter-signature" class="opacity-0 transition-opacity duration-700 mt-8 pt-6 border-t border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs text-rose-700">Selamanya milikmu,</p>
+                            <p class="font-script text-3xl text-maroon font-bold">Pandu ❤️</p>
+                        </div>
+                        <button onclick="replayTyping()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-maroon px-4 py-2 rounded-full border border-rose-200 transition-colors self-start sm:self-auto">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Ulangi Tulisan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. GALERI KENANGAN / TIMELINE CERITA KITA -->
+        <section id="timeline-section" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-berry">Jejak Langkah Kita</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mt-2">
+                    Galeri &amp; Timeline Kenangan
+                </h2>
+                <p class="text-sm sm:text-base text-rose-800/80 mt-2">
+                    Setiap momen bersamamu layak dikenang. Kamu juga bisa mengganti foto di bawah ini dengan foto kenangan kalian sendiri!
+                </p>
+            </div>
+
+            <!-- Grid Kartu Timeline -->
+            <div id="timeline-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                <!-- Kartu 1 -->
+                <article class="glass-card rounded-3xl overflow-hidden flex flex-col group transition-transform duration-300 hover:-translate-y-1">
+                    <div class="relative aspect-[16/10] bg-rose-100 overflow-hidden">
+                        <img id="memory-img-0" 
+                             src="https://placehold.co/800x500/FFE4E6/881337?text=Pertama+Kali+Bertemu+%E2%9D%A4%EF%B8%8F" 
+                             onerror="this.src='https://placehold.co/800x500/FFE4E6/881337?text=Kenangan+Indah+Kita'"
+                             alt="Pertama Kali Bertemu" 
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <label class="absolute bottom-3 right-3 cursor-pointer bg-white/90 hover:bg-maroon text-maroon hover:text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-md backdrop-blur-sm flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>Ganti Foto</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleMemoryUpload(event, 0)">
+                        </label>
+                    </div>
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block text-xs font-bold text-berry bg-rose-50 px-3 py-1 rounded-full mb-3">Bab 01 • Awal Cerita</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-maroon mb-2">Pertama Kali Bertemu</h3>
+                            <p class="text-sm text-rose-900/80 leading-relaxed">
+                                Hari di mana semesta mempertemukan pandang kita. Dari sapaan sederhana dan senyummu yang hangat, aku langsung tahu ada sesuatu yang istimewa tentang dirimu, Novita.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Kartu 2 -->
+                <article class="glass-card rounded-3xl overflow-hidden flex flex-col group transition-transform duration-300 hover:-translate-y-1">
+                    <div class="relative aspect-[16/10] bg-rose-100 overflow-hidden">
+                        <img id="memory-img-1" 
+                             src="https://placehold.co/800x500/FCE7F3/9D174D?text=Kencan+Pertama+Kita+%E2%9C%A8" 
+                             onerror="this.src='https://placehold.co/800x500/FCE7F3/9D174D?text=Kencan+Pertama'"
+                             alt="Kencan Pertama" 
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <label class="absolute bottom-3 right-3 cursor-pointer bg-white/90 hover:bg-maroon text-maroon hover:text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-md backdrop-blur-sm flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>Ganti Foto</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleMemoryUpload(event, 1)">
+                        </label>
+                    </div>
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block text-xs font-bold text-berry bg-rose-50 px-3 py-1 rounded-full mb-3">Bab 02 • Deg-degan Manis</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-maroon mb-2">Kencan Pertama Kita</h3>
+                            <p class="text-sm text-rose-900/80 leading-relaxed">
+                                Obrolan yang mengalir tanpa henti, tawa kecil yang memecah rasa canggung, dan waktu yang terasa berjalan terlalu cepat setiap kali aku duduk di sebelahmu.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Kartu 3 -->
+                <article class="glass-card rounded-3xl overflow-hidden flex flex-col group transition-transform duration-300 hover:-translate-y-1">
+                    <div class="relative aspect-[16/10] bg-rose-100 overflow-hidden">
+                        <img id="memory-img-2" 
+                             src="https://placehold.co/800x500/FFE4E6/BE123C?text=Momen+Favorit+Bersamamu+%F0%9F%8C%B8" 
+                             onerror="this.src='https://placehold.co/800x500/FFE4E6/BE123C?text=Momen+Favorit'"
+                             alt="Momen Favorit" 
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <label class="absolute bottom-3 right-3 cursor-pointer bg-white/90 hover:bg-maroon text-maroon hover:text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-md backdrop-blur-sm flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>Ganti Foto</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleMemoryUpload(event, 2)">
+                        </label>
+                    </div>
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block text-xs font-bold text-berry bg-rose-50 px-3 py-1 rounded-full mb-3">Bab 03 • Kebahagiaan Sederhana</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-maroon mb-2">Momen Favorit Bersamamu</h3>
+                            <p class="text-sm text-rose-900/80 leading-relaxed">
+                                Entah itu jalan sore berdua, makan makanan favorit, atau sekadar bertukar cerita sebelum tidur—semuanya menjadi istimewa karena ada kamu di dalamnya.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Kartu 4 -->
+                <article class="glass-card rounded-3xl overflow-hidden flex flex-col group transition-transform duration-300 hover:-translate-y-1">
+                    <div class="relative aspect-[16/10] bg-rose-100 overflow-hidden">
+                        <img id="memory-img-3" 
+                             src="https://placehold.co/800x500/FFF1F2/881337?text=Masa+Depan+Pandu+%26+Novita+%F0%9F%92%8D" 
+                             onerror="this.src='https://placehold.co/800x500/FFF1F2/881337?text=Masa+Depan+Bersama'"
+                             alt="Masa Depan Bersama" 
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <label class="absolute bottom-3 right-3 cursor-pointer bg-white/90 hover:bg-maroon text-maroon hover:text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-md backdrop-blur-sm flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>Ganti Foto</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleMemoryUpload(event, 3)">
+                        </label>
+                    </div>
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block text-xs font-bold text-berry bg-rose-50 px-3 py-1 rounded-full mb-3">Bab 04 • Selamanya</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-maroon mb-2">Masa Depan Bersama</h3>
+                            <p class="text-sm text-rose-900/80 leading-relaxed">
+                                Masih banyak impian yang ingin kita wujudkan bersama. Apa pun yang terjadi di depan nanti, Pandu ingin selalu menggenggam tangan Novita.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 5. ALASAN AKU MENCINTAIMU (LOVE JAR / KARTU ALASAN) -->
+        <section id="reasons-section" class="py-16 sm:py-24 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden border-2 border-rose-200/80">
+                <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-tr from-maroon to-berry text-white flex items-center justify-center shadow-lg shadow-rose-900/20 animate-float-slow">
+                    <i data-lucide="heart-handshake" class="w-8 h-8"></i>
+                </div>
+
+                <span class="text-xs font-bold uppercase tracking-widest text-berry">Toples Cinta Pandu</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mt-2 mb-3">
+                    Alasan Pandu Sayang Novita
+                </h2>
+                <p class="text-sm sm:text-base text-rose-800/80 max-w-lg mx-auto mb-8">
+                    Kalau ditanya kenapa, jawabannya tidak akan pernah habis. Klik tombol di bawah untuk mengambil satu catatan kecil dari hatiku!
+                </p>
+
+                <!-- Kartu Alasan yang Muncul -->
+                <div id="reason-display-box" class="min-h-[130px] flex flex-col items-center justify-center bg-gradient-to-br from-softpink/80 to-white border border-rose-200 rounded-2xl p-6 sm:p-8 mb-8 transition-all duration-300">
+                    <span id="reason-number" class="text-xs font-bold text-berry uppercase tracking-wider mb-2">Catatan Cinta #1</span>
+                    <p id="reason-text" class="font-serif italic text-lg sm:text-2xl text-maroon leading-relaxed">
+                        "Karena senyuman Novita selalu berhasil meredakan hari terberat Pandu dalam sekejap."
+                    </p>
+                </div>
+
+                <button id="reason-btn" onclick="showRandomReason(event)" 
+                    class="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-berry to-maroon hover:opacity-95 text-white font-semibold px-7 py-4 rounded-full shadow-lg shadow-rose-900/20 transition-all duration-200 active:scale-95">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>Klik untuk melihat alasan kenapa Pandu sayang Novita</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. KUIS / PERTANYAAN BUCIN INTERAKTIF -->
+        <section id="quiz-section" class="py-16 sm:py-24 px-4 sm:px-6 max-w-3xl mx-auto">
+            <div id="quiz-card" class="glass-card rounded-3xl p-8 sm:p-12 text-center relative min-h-[340px] flex flex-col items-center justify-center overflow-hidden">
+                <div id="quiz-question-state" class="w-full">
+                    <span class="inline-block text-3xl mb-3">🥺👉👈</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mb-3">
+                        Novita sayang Pandu nggak?
+                    </h2>
+                    <p id="quiz-tease-text" class="text-sm sm:text-base text-rose-800/80 mb-8">
+                        Jawab dengan jujur ya, nggak boleh kabur! ❤️
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center gap-4 relative min-h-[80px]">
+                        <button id="yes-btn" onclick="celebrateLove(event)" 
+                            class="bg-gradient-to-r from-maroon to-berry hover:scale-105 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-full shadow-lg shadow-rose-900/20 transition-all duration-200 z-10">
+                            Sayang Banget! ❤️
+                        </button>
+
+                        <button id="no-btn" 
+                            onmouseover="dodgeNoButton()" 
+                            ontouchstart="dodgeNoButton(event)" 
+                            onclick="dodgeNoButton(event)"
+                            class="bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 font-semibold text-sm sm:text-base px-6 py-3.5 rounded-full shadow-sm transition-all duration-200">
+                            Nggak 😜
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tampilan Setelah Klik "Sayang Banget!" -->
+                <div id="quiz-celebration-state" class="hidden w-full py-4 animate-fade-in">
+                    <div class="text-5xl sm:text-6xl mb-4 animate-bounce">🥰💖🎉</div>
+                    <h3 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mb-3">
+                        Yeay! Pandu Juga Sayang Banget Sama Novita!
+                    </h3>
+                    <p class="text-sm sm:text-base text-rose-900/85 max-w-md mx-auto leading-relaxed mb-6">
+                        Tuh kan, emang nggak ada pilihan lain selain saling sayang selamanya! Terima kasih sudah jadi bagian terindah dalam hidup Pandu.
+                    </p>
+                    <button onclick="resetQuiz()" class="text-xs font-semibold text-berry hover:text-maroon underline">
+                        Mainkan Pertanyaan Lagi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. FOOTER ROMANTIS -->
+    <footer class="relative z-10 border-t border-rose-200/70 bg-white/60 backdrop-blur-sm py-10 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <p class="font-script text-3xl text-maroon mb-2">Pandu &amp; Novita</p>
+            <p class="text-sm sm:text-base font-medium text-rose-900/85">
+                Dibuat dengan sepenuh hati oleh Pandu untuk Novita ❤️
+            </p>
+            <p class="text-xs text-rose-700/60 mt-2">
+                Selamanya &amp; Satu Hari Lebih Lama
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODAL PENGATURAN TANGGAL JADIAN -->
+    <div id="date-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-maroon/40 backdrop-blur-sm p-4">
+        <div class="bg-white border border-rose-200 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold text-maroon">Atur Tanggal Spesial Kita</h3>
+                <button onclick="toggleDateModal()" class="p-1.5 rounded-full hover:bg-rose-50 text-rose-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-rose-800/80 mb-5">
+                Pilih tanggal jadian atau hari spesial pertama Pandu &amp; Novita agar penghitung waktu berjalan akurat sesuai kisah kalian.
+            </p>
+            <div class="mb-6">
+                <label for="anniversary-input" class="block text-xs font-bold uppercase tracking-wider text-maroon mb-2">
+                    Tanggal Jadian
+                </label>
+                <input type="date" id="anniversary-input" 
+                    class="w-full px-4 py-3 rounded-xl border border-rose-300 focus:outline-none focus:ring-2 focus:ring-berry text-maroon font-medium">
+            </div>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="toggleDateModal()" class="px-4 py-2.5 rounded-full text-sm font-semibold text-rose-700 hover:bg-rose-50">
+                    Batal
+                </button>
+                <button onclick="saveAnniversaryDate()" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-maroon hover:bg-berry text-white shadow-md transition-colors">
+                    Simpan Tanggal ❤️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KOTAK PESAN NOTIFIKASI HALUS (PENGGANTI ALERT) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-maroon text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-full shadow-xl flex items-center gap-2">
+            <span>❤️</span>
+            <span id="toast-message">Pesan tersimpan!</span>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. NOTIFIKASI TOAST HALUS (TANPA ALERT)
+        // ==========================================
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 2. ANIMASI PARTIKEL HATI & KELOPAK MELAYANG
+        // ==========================================
+        function startFloatingParticles() {
+            const container = document.getElementById('floating-bg');
+            const symbols = ['❤️', '🌸', '💖', '🌹', '✨', '💕'];
+
+            setInterval(() => {
+                const el = document.createElement('span');
+                el.className = 'floating-particle select-none';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const leftPos = Math.random() * 100;
+                const size = 14 + Math.random() * 16;
+                const duration = 8 + Math.random() * 7;
+
+                el.style.left = `${leftPos}vw`;
+                el.style.fontSize = `${size}px`;
+                el.style.animationDuration = `${duration}s`;
+
+                container.appendChild(el);
+
+                setTimeout(() => {
+                    el.remove();
+                }, duration * 1000);
+            }, 650);
+        }
+
+        // ==========================================
+        // 3. EFEK CONFETTI HATI MELEDAK
+        // ==========================================
+        function spawnHeartConfetti(x, y, count = 24) {
+            const hearts = ['❤️', '💖', '💕', '💗', '💓', '🌸'];
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'confetti-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = `${x}px`;
+                heart.style.top = `${y}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 60 + Math.random() * 160;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 40;
+                const rot = (Math.random() - 0.5) * 360;
+
+                heart.style.setProperty('--tx', `${tx}px`);
+                heart.style.setProperty('--ty', `${ty}px`);
+                heart.style.setProperty('--rot', `${rot}deg`);
+
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1400);
+            }
+        }
+
+        function triggerHeroHeartBurst(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            spawnHeartConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 20);
+        }
+
+        // ==========================================
+        // 4. PENGHITUNG WAKTU BERSAMA (LOVE COUNTER)
+        // ==========================================
+        const STORAGE_DATE_KEY = 'pandu_novita_anniversary_date';
+        // Default tanggal manis: 14 Februari 2024
+        let anniversaryDateStr = localStorage.getItem(STORAGE_DATE_KEY) || '2024-02-14';
+
+        function formatIndonesianDate(dateStr) {
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parts[0];
+            const month = months[parseInt(parts[1], 10) - 1];
+            const day = parseInt(parts[2], 10);
+            return `${day} ${month} ${year}`;
+        }
+
+        function updateLoveCounter() {
+            const targetDate = new Date(`${anniversaryDateStr}T00:00:00`);
+            const now = new Date();
+            const diffMs = Math.abs(now - targetDate);
+            const isFuture = targetDate > now;
+
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diffMs / 1000 / 60) % 60);
+            const seconds = Math.floor((diffMs / 1000) % 60);
+
+            document.getElementById('count-days').textContent = days.toLocaleString('id-ID');
+            document.getElementById('count-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('count-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('count-seconds').textContent = String(seconds).padStart(2, '0');
+
+            const labelEl = document.getElementById('anniversary-display-text');
+            if (isFuture) {
+                labelEl.textContent = `Menghitung mundur menuju hari spesial kita: ${formatIndonesianDate(anniversaryDateStr)}`;
+            } else {
+                labelEl.textContent = `Sejak ${formatIndonesianDate(anniversaryDateStr)} — dan akan terus bertambah selamanya`;
+            }
+        }
+
+        function toggleDateModal() {
+            const modal = document.getElementById('date-modal');
+            const input = document.getElementById('anniversary-input');
+            if (modal.classList.contains('hidden')) {
+                input.value = anniversaryDateStr;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveAnniversaryDate() {
+            const input = document.getElementById('anniversary-input').value;
+            if (!input) {
+                showToast('Pilih tanggal terlebih dahulu ya!');
+                return;
+            }
+            anniversaryDateStr = input;
+            localStorage.setItem(STORAGE_DATE_KEY, anniversaryDateStr);
+            updateLoveCounter();
+            toggleDateModal();
+            showToast('Tanggal spesial Pandu & Novita diperbarui! ❤️');
+        }
+
+        // ==========================================
+        // 5. SURAT CINTA INTERAKTIF (TYPEWRITER)
+        // ==========================================
+        const loveLetterMessage = `Hai Novita sayang,
+
+Mungkin aku bukan orang yang selalu pandai merangkai kata-kata indah setiap hari, tapi lewat halaman kecil ini aku ingin kamu tahu betapa berartinya kamu di hidupku.
+
+Sejak ada kamu, hal-hal sederhana terasa jauh lebih hangat. Tawa kamu adalah suara favoritku, dan melihatmu bahagia adalah salah satu tujuan terbesar dalam hariku. Terima kasih sudah sabar, sudah peduli, dan sudah memilih untuk berjalan bersama Pandu.
+
+Semoga kita selalu diberikan kesehatan, kebahagiaan, dan kekuatan untuk melewati setiap musim bersama—dari hari ini, esok, hingga menua nanti.
+
+Aku sayang kamu, Novita. Hari ini, besok, dan selamanya.`;
+
+        let typingTimer = null;
+        let isLetterOpened = false;
+
+        function openLoveLetter() {
+            const envelope = document.getElementById('envelope-card');
+            const paper = document.getElementById('letter-paper');
+
+            envelope.classList.add('envelope-open');
+            spawnHeartConfetti(window.innerWidth / 2, envelope.getBoundingClientRect().top + 100, 25);
+
+            setTimeout(() => {
+                envelope.classList.add('hidden');
+                paper.classList.remove('hidden');
+                if (!isLetterOpened) {
+                    isLetterOpened = true;
+                    startTypingEffect();
+                }
+            }, 450);
+        }
+
+        function startTypingEffect() {
+            clearInterval(typingTimer);
+            const target = document.getElementById('typed-letter-content');
+            const signature = document.getElementById('letter-signature');
+            target.textContent = '';
+            target.classList.add('typing-cursor');
+            signature.classList.remove('opacity-100');
+            signature.classList.add('opacity-0');
+
+            let idx = 0;
+            typingTimer = setInterval(() => {
+                if (idx < loveLetterMessage.length) {
+                    target.textContent += loveLetterMessage.charAt(idx);
+                    idx++;
+                } else {
+                    clearInterval(typingTimer);
+                    target.classList.remove('typing-cursor');
+                    signature.classList.remove('opacity-0');
+                    signature.classList.add('opacity-100');
+                }
+            }, 28);
+        }
+
+        function replayTyping() {
+            startTypingEffect();
+        }
+
+        function resetLoveLetter() {
+            clearInterval(typingTimer);
+            isLetterOpened = false;
+            const envelope = document.getElementById('envelope-card');
+            const paper = document.getElementById('letter-paper');
+            paper.classList.add('hidden');
+            envelope.classList.remove('hidden', 'envelope-open');
+        }
+
+        // ==========================================
+        // 6. GALERI KENANGAN (UNGGAH FOTO LOKAL)
+        // ==========================================
+        function handleMemoryUpload(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Mohon pilih file gambar ya!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgEl = document.getElementById(`memory-img-${index}`);
+                imgEl.src = e.target.result;
+                try {
+                    localStorage.setItem(`pandu_novita_mem_${index}`, e.target.result);
+                } catch (err) {
+                    // Abaikan jika ukuran gambar melebihi kuota localStorage
+                }
+                showToast('Foto kenangan berhasil dipasang! 📸❤️');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadSavedMemories() {
+            for (let i = 0; i < 4; i++) {
+                const saved = localStorage.getItem(`pandu_novita_mem_${i}`);
+                if (saved) {
+                    const imgEl = document.getElementById(`memory-img-${i}`);
+                    if (imgEl) imgEl.src = saved;
+                }
+            }
+        }
+
+        // ==========================================
+        // 7. ALASAN AKU MENCINTAIMU (LOVE JAR)
+        // ==========================================
+        const loveReasons = [
+            "Karena senyuman Novita selalu berhasil meredakan hari terberat Pandu dalam sekejap.",
+            "Karena cara kamu peduli pada hal-hal kecil yang sering kali orang lain lewatkan.",
+            "Karena saat bersamamu, Pandu merasa bisa menjadi diri sendiri tanpa perlu berpura-pura.",
+            "Karena tatapan matamu selalu menenangkan dan bikin hati terasa seperti pulang ke rumah.",
+            "Karena tawa kamu adalah melodi paling indah yang tidak pernah bosan Pandu dengar.",
+            "Karena kamu selalu mendukung dan percaya pada mimpi-mimpi Pandu.",
+            "Karena bahkan dalam diam pun, berada di dekat Novita sudah terasa sangat membahagiakan.",
+            "Karena kebaikan hatimu yang tulus membuat Pandu ingin terus menjadi versi terbaik dari diri sendiri.",
+            "Karena setiap cerita kecil dari harimu selalu menjadi bagian paling ditunggu oleh Pandu.",
+            "Karena tidak ada orang lain di dunia ini yang bisa menggantikan posisi Novita di hati Pandu."
+        ];
+
+        let lastReasonIdx = 0;
+
+        function showRandomReason(event) {
+            let nextIdx;
+            do {
+                nextIdx = Math.floor(Math.random() * loveReasons.length);
+            } while (nextIdx === lastReasonIdx && loveReasons.length > 1);
+
+            lastReasonIdx = nextIdx;
+
+            const box = document.getElementById('reason-display-box');
+            const numEl = document.getElementById('reason-number');
+            const textEl = document.getElementById('reason-text');
+
+            box.style.transform = 'scale(0.96)';
+            box.style.opacity = '0.6';
+
+            setTimeout(() => {
+                numEl.textContent = `Catatan Cinta #${nextIdx + 1}`;
+                textEl.textContent = `"${loveReasons[nextIdx]}"`;
+                box.style.transform = 'scale(1)';
+                box.style.opacity = '1';
+            }, 150);
+
+            const rect = event.currentTarget.getBoundingClientRect();
+            spawnHeartConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+        }
+
+        // ==========================================
+        // 8. KUIS INTERAKTIF ("NOVITA SAYANG PANDU NGGAK?")
+        // ==========================================
+        let dodgeCount = 0;
+        const teaseMessages = [
+            "Eits, tombol 'Nggak'-nya malu-malu tuh! Coba klik yang sebelah kiri 😉",
+            "Wlee nggak kena! Masa Novita nggak sayang Pandu sih? 🥺",
+            "Tombolnya lari terus karena hatimu bilangnya 'Sayang Banget!' ❤️",
+            "Udah nyerah aja, klik tombol 'Sayang Banget!' yuk! 🥰"
+        ];
+
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            const noBtn = document.getElementById('no-btn');
+            const card = document.getElementById('quiz-card');
+            const teaseEl = document.getElementById('quiz-tease-text');
+            const yesBtn = document.getElementById('yes-btn');
+
+            const cardRect = card.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            const maxX = Math.max(20, cardRect.width - btnRect.width - 40);
+            const maxY = Math.max(20, cardRect.height - btnRect.height - 40);
+
+            const randomX = Math.floor(Math.random() * maxX) - (maxX / 2);
+            const randomY = Math.floor(Math.random() * (maxY / 2)) - (maxY / 4);
+
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Perbesar tombol "Sayang Banget!" sedikit demi sedikit
+            dodgeCount++;
+            const scaleBoost = Math.min(1.35, 1 + dodgeCount * 0.06);
+            yesBtn.style.transform = `scale(${scaleBoost})`;
+
+            teaseEl.textContent = teaseMessages[(dodgeCount - 1) % teaseMessages.length];
+        }
+
+        function celebrateLove(event) {
+            const qState = document.getElementById('quiz-question-state');
+            const cState = document.getElementById('quiz-celebration-state');
+
+            qState.classList.add('hidden');
+            cState.classList.remove('hidden');
+
+            // Ledakan hati meriah di beberapa titik layar
+            const rect = event.currentTarget.getBoundingClientRect();
+            spawnHeartConfetti(rect.left + rect.width / 2, rect.top, 35);
+            setTimeout(() => spawnHeartConfetti(window.innerWidth * 0.3, window.innerHeight * 0.5, 25), 250);
+            setTimeout(() => spawnHeartConfetti(window.innerWidth * 0.7, window.innerHeight * 0.5, 25), 450);
+        }
+
+        function resetQuiz() {
+            dodgeCount = 0;
+            const noBtn = document.getElementById('no-btn');
+            const yesBtn = document.getElementById('yes-btn');
+            const teaseEl = document.getElementById('quiz-tease-text');
+
+            noBtn.style.transform = 'translate(0, 0)';
+            yesBtn.style.transform = 'scale(1)';
+            teaseEl.textContent = "Jawab dengan jujur ya, nggak boleh kabur! ❤️";
+
+            document.getElementById('quiz-celebration-state').classList.add('hidden');
+            document.getElementById('quiz-question-state').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 9. PEMUTAR KOTAK MUSIK ROMANTIS (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        let isPlayingMusic = false;
+        let melodyInterval = null;
+        let noteStep = 0;
+
+        // Melodi lembut bergaya kotak musik (tangga nada C mayor / A minor romantis)
+        const romanticNotes = [
+            523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33,
+            493.88, 587.33, 783.99, 987.77, 880.00, 698.46, 587.33, 523.25,
+            440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 587.33,
+            493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0
+        ];
+
+        function playMusicBoxNote(freq) {
+            if (!audioCtx || freq <= 0) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const overtone = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            // Nada utama lembut (sine) + harmonik halus kotak musik
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, now);
+
+            const overtoneGain = audioCtx.createGain();
+            overtoneGain.gain.setValueAtTime(0.015, now);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+            // Amplop suara dentingan halus
+            gainNode.gain.setValueAtTime(0.0001, now);
+            gainNode.gain.linearRampToValueAtTime(0.09, now + 0.03);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+            osc.connect(gainNode);
+            overtone.connect(overtoneGain);
+            overtoneGain.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start(now);
+            overtone.start(now);
+            osc.stop(now + 1.45);
+            overtone.stop(now + 1.45);
+        }
+
+        function toggleMusicBox() {
+            const subEl = document.getElementById('music-status-sub');
+            const iconWrap = document.getElementById('music-icon-wrap');
+
+            if (!isPlayingMusic) {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                isPlayingMusic = true;
+                subEl.textContent = 'Sedang mengalun... 🎶';
+                iconWrap.classList.add('animate-pulse');
+
+                playMusicBoxNote(romanticNotes[noteStep]);
+                noteStep = (noteStep + 1) % romanticNotes.length;
+
+                melodyInterval = setInterval(() => {
+                    if (!isPlayingMusic) return;
+                    playMusicBoxNote(romanticNotes[noteStep]);
+                    noteStep = (noteStep + 1) % romanticNotes.length;
+                }, 520);
+            } else {
+                isPlayingMusic = false;
+                clearInterval(melodyInterval);
+                subEl.textContent = 'Dijeda • Klik untuk putar';
+                iconWrap.classList.remove('animate-pulse');
+            }
+        }
+
+        // ==========================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            startFloatingParticles();
+            updateLoveCounter();
+            setInterval(updateLoveCounter, 1000);
+            loadSavedMemories();
+        });
+    </script>
+</body>
+</html>
